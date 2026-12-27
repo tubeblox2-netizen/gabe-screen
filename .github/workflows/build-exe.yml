@@ -15,7 +15,7 @@ jobs:
       - name: Instalar dependencias
         run: pip install pyinstaller opencv-python-headless mss numpy sounddevice soundfile
       - name: Compilar EXE portatil
-        run: pyinstaller --onefile --windowed --name "GABE-SCREEN" gabe_screen.py
+        run: pyinstaller --onefile --windowed --name "GABE-SCREEN" --icon icon.ico gabe_screen.py
       - name: Enviar EXE no Telegram
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -31,7 +31,7 @@ jobs:
       - name: Publicar release publica
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2
-          name: GABE SCREEN v1.2
+          tag_name: v1.3
+          name: GABE SCREEN v1.3
           body: "Gravador de area da tela para computador. Portatil: baixe o GABE-SCREEN.exe e abra, nao precisa instalar. Criado por Eliseu Gabriel Antunes da Silva."
           files: dist/GABE-SCREEN.exe
