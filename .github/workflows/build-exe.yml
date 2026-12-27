@@ -1,4 +1,6 @@
 name: Compilar EXE
+permissions:
+  contents: write
 on:
   push:
   workflow_dispatch:
@@ -25,3 +27,11 @@ jobs:
         with:
           name: GABE-SCREEN
           path: dist/GABE-SCREEN.exe
+
+      - name: Publicar release publica
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: GABE SCREEN v1.0
+          body: "Gravador de area da tela para computador. Portatil: baixe o GABE-SCREEN.exe e abra, nao precisa instalar. Criado por Eliseu Gabriel Antunes da Silva."
+          files: dist/GABE-SCREEN.exe
