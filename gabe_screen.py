@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, ttk
 import threading, time, os
 import numpy as np
 import cv2
@@ -20,7 +20,7 @@ class App:
         self.root = root
         root.title("GABE SCREEN")
         root.geometry("1280x420")
-        root.resizable(False, False)
+        root.minsize(640, 280)
         root.configure(bg="#063a40")
         self.region = None
         self.mic_on = False
@@ -31,8 +31,15 @@ class App:
         self.start_time = None
         self.elapsed = 0
 
+        self.mic_device = None
+        self.quality = "Alta (30 fps)"
+        self.scale = 1.0
         self.canvas = tk.Canvas(root, width=1280, height=420, highlightthickness=0, bg="#063a40")
-        self.canvas.pack()
+        self.canvas.pack(fill="both", expand=True)
+        root.bind("<Configure>", self.on_resize)
+        gear = tk.Button(root, text="⚙", command=self.open_settings, font=("Arial", 16, "bold"),
+                         fg="white", bg="#0a4a52", activebackground="#0a4a52", relief="flat", cursor="hand2")
+        gear.place(relx=1.0, x=-52, y=10, width=42, height=42)
         self.draw_bg()
         self.canvas.create_text(640, 42, text="GABE SCREEN", font=("Arial", 34, "bold"), fill="#eafffb")
         self.status_id = self.canvas.create_text(640, 84, text="Aperte no botao roxo para selecionar a area",
@@ -54,21 +61,22 @@ class App:
 
     def draw_bg(self):
         c = self.canvas
-        for y in range(420):
-            t = y / 420
+        for y in range(int(420*self.scale)+1):
+            t = y / max(1,(420*self.scale))
             r = int(3 + 10 * t); g = int(42 + 44 * t); b = int(52 + 48 * t)
-            c.create_line(0, y, 1280, y, fill=f"#{r:02x}{g:02x}{b:02x}")
+            c.create_line(0, y, 1280*self.scale, y, fill=f"#{r:02x}{g:02x}{b:02x}")
         # faixa prata esverdeada
-        for y in range(160, 355):
-            t = abs(y - 257) / 97
+        for y in range(int(160*self.scale), int(355*self.scale)):
+            t = abs(y - 257*self.scale) / max(1,(97*self.scale))
             v = int(190 - 90 * t)
-            c.create_line(0, y, 1280, y, fill=f"#{v-30:02x}{v:02x}{v:02x}", stipple="gray25")
+            c.create_line(0, y, 1280*self.scale, y, fill=f"#{v-30:02x}{v:02x}{v:02x}", stipple="gray25")
 
-    def draw_button(self, name, cx, cy, color, light, icon, cmd):
+    def draw_button(self, name, cx0, cy0, color, light, icon, cmd):
         c = self.canvas
+        cx, cy = cx0 * self.scale, cy0 * self.scale
         tag = f"btn_{name}"
         c.delete(tag)
-        r = 78
+        r = int(78 * self.scale)
         c.create_oval(cx-r-8, cy-r-8, cx+r+8, cy+r+8, outline=color, width=3, tags=tag)
         c.create_oval(cx-r, cy-r+10, cx+r, cy+r+10, fill="#02181c", outline="", tags=tag)
         for i in range(r, 0, -4):
@@ -78,7 +86,7 @@ class App:
         c.create_oval(cx-r, cy-r, cx+r, cy+r, outline="white", width=4, tags=tag)
         c.create_oval(cx-58, cy-66, cx+18, cy-24, fill="#ffffff", stipple="gray25", outline="", tags=tag)
         self.draw_icon(cx, cy, icon, tag)
-        self.buttons[name] = {"cx": cx, "cy": cy, "color": color, "light": light, "icon": icon, "cmd": cmd}
+        self.buttons[name] = {"cx": cx0, "cy": cy0, "color": color, "light": light, "icon": icon, "cmd": cmd}
         c.tag_bind(tag, "<Button-1>", lambda e, f=cmd: f())
         c.tag_bind(tag, "<Enter>", lambda e: c.config(cursor="hand2"))
         c.tag_bind(tag, "<Leave>", lambda e: c.config(cursor=""))
@@ -90,6 +98,11 @@ class App:
 
     def draw_icon(self, cx, cy, icon, tag):
         c = self.canvas
+        k = self.scale
+        def X(v): return cx + v * k
+        def Y(v): return cy + v * k
+        # redesenha com coordenadas escaladas usando transformacao simples abaixo
+        cx0, cy0 = cx, cy
         if icon == "play":
             c.create_polygon(cx-24, cy-36, cx-24, cy+36, cx+40, cy, fill="white", tags=tag)
         elif icon == "pause":
@@ -121,6 +134,57 @@ class App:
             s = int(self.elapsed + (time.time() - self.start_time))
             self.canvas.itemconfig(self.timer_id, text=f"{s//60:02d}:{s%60:02d}")
         self.root.after(500, self.tick)
+
+    def on_resize(self, e):
+        if e.widget is not self.root:
+            return
+        w, h = max(640, e.width), max(280, e.height)
+        sc = min(w / 1280, h / 420)
+        if abs(sc - self.scale) < 0.02:
+            return
+        self.scale = sc
+        self.canvas.delete("all")
+        self.draw_bg()
+        self.canvas.create_text(640*sc, 42*sc, text="GABE SCREEN", font=("Arial", max(14,int(34*sc)), "bold"), fill="#eafffb")
+        self.status_id = self.canvas.create_text(640*sc, 84*sc, text="Aperte no botao roxo para selecionar a area", font=("Arial", max(9,int(14*sc))), fill="#bfeee6")
+        self.timer_id = self.canvas.create_text(640*sc, 118*sc, text="00:00", font=("Arial", max(12,int(24*sc)), "bold"), fill="white")
+        for name, b in list(self.buttons.items()):
+            self.draw_button(name, b["cx"], b["cy"], b["color"], b["light"], b["icon"], b["cmd"])
+        self.canvas.create_text(640*sc, 398*sc, text="Criado por Eliseu Gabriel Antunes da Silva", font=("Arial", max(8,int(10*sc))), fill="#7fb8b2")
+
+    def open_settings(self):
+        win = tk.Toplevel(self.root)
+        win.title("Configuracoes - GABE SCREEN")
+        win.geometry("460x420")
+        win.configure(bg="#063a40")
+        win.transient(self.root)
+        tk.Label(win, text="Configuracoes", font=("Arial", 18, "bold"), fg="#eafffb", bg="#063a40").pack(pady=14)
+        tk.Label(win, text="Microfone:", font=("Arial", 12, "bold"), fg="white", bg="#063a40").pack(anchor="w", padx=24)
+        mics = ["Padrao do Windows"]
+        self._mic_ids = [None]
+        if HAS_AUDIO:
+            try:
+                for i, d in enumerate(sd.query_devices()):
+                    if d.get("max_input_channels", 0) > 0:
+                        mics.append(d["name"]); self._mic_ids.append(i)
+            except Exception:
+                pass
+        mic_var = tk.StringVar(value=mics[0] if self.mic_device is None else mics[self._mic_ids.index(self.mic_device)] if self.mic_device in self._mic_ids else mics[0])
+        ttk.Combobox(win, textvariable=mic_var, values=mics, state="readonly", width=48).pack(padx=24, pady=6)
+        tk.Label(win, text="Qualidade do video:", font=("Arial", 12, "bold"), fg="white", bg="#063a40").pack(anchor="w", padx=24, pady=(12,0))
+        q_var = tk.StringVar(value=self.quality)
+        ttk.Combobox(win, textvariable=q_var, state="readonly", width=48,
+                     values=["Baixa (15 fps)", "Media (24 fps)", "Alta (30 fps)", "Maxima (60 fps)"]).pack(padx=24, pady=6)
+        def save():
+            self.mic_device = self._mic_ids[mics.index(mic_var.get())]
+            self.quality = q_var.get()
+            self.set_status(f"Configuracoes salvas: {self.quality}")
+            win.destroy()
+        tk.Button(win, text="Salvar", command=save, font=("Arial", 12, "bold"), fg="white", bg="#16a34a", width=16).pack(pady=16)
+        tk.Frame(win, bg="#2a7a84", height=2).pack(fill="x", padx=24, pady=6)
+        tk.Label(win, text="Sobre", font=("Arial", 14, "bold"), fg="#eafffb", bg="#063a40").pack(pady=6)
+        tk.Label(win, text="Desenvolvedor: Gabriel Silva\nEmail: tubeblox2@gmail.com\nVersao 1.0",
+                 font=("Arial", 12), fg="#bfeee6", bg="#063a40", justify="center").pack()
 
     def select_area(self):
         self.root.withdraw()
@@ -187,8 +251,9 @@ class App:
         w, h = region["width"], region["height"]
         w -= w % 2; h -= h % 2
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        writer = cv2.VideoWriter(self.out_path, fourcc, 30.0, (w, h))
-        frame_time = 1 / 30.0
+        fps = {"Baixa (15 fps)":15.0,"Media (24 fps)":24.0,"Alta (30 fps)":30.0,"Maxima (60 fps)":60.0}.get(self.quality,30.0)
+        writer = cv2.VideoWriter(self.out_path, fourcc, fps, (w, h))
+        frame_time = 1 / fps
         with mss.mss() as sct:
             mon = {"left": region["left"], "top": region["top"], "width": w, "height": h}
             while self.recording:
@@ -207,7 +272,7 @@ class App:
             if self.recording and not self.paused:
                 self.audio_frames.append(indata.copy())
         try:
-            with sd.InputStream(samplerate=44100, channels=1, callback=cb):
+            with sd.InputStream(samplerate=44100, channels=1, callback=cb, device=self.mic_device):
                 while self.recording:
                     time.sleep(0.1)
         except Exception:
