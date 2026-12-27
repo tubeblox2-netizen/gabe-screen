@@ -33,6 +33,7 @@ class App:
 
         self.mic_device = None
         self.quality = "Alta (30 fps)"
+        self.theme = "dark"
         self.scale = 1.0
         self.canvas = tk.Canvas(root, width=1280, height=420, highlightthickness=0, bg="#063a40")
         self.canvas.pack(fill="both", expand=True)
@@ -40,9 +41,12 @@ class App:
         gear = tk.Button(root, text="⚙", command=self.open_settings, font=("Arial", 16, "bold"),
                          fg="white", bg="#0a4a52", activebackground="#0a4a52", relief="flat", cursor="hand2")
         gear.place(relx=1.0, x=-52, y=10, width=42, height=42)
+        self.theme_btn = tk.Button(root, text="☀ Claro", command=self.toggle_theme, font=("Arial", 11, "bold"),
+                         fg="white", bg="#0a4a52", activebackground="#0a4a52", relief="flat", cursor="hand2")
+        self.theme_btn.place(relx=1.0, x=-150, y=10, width=90, height=42)
         self.draw_bg()
         self.canvas.create_text(640, 42, text="GABE SCREEN", font=("Arial", 34, "bold"), fill="#eafffb")
-        self.status_id = self.canvas.create_text(640, 84, text="Aperte no botao roxo para selecionar a area",
+        self.status_id = self.canvas.create_text(640, 84, text="Aperte em SELECIONAR AREA para escolher a area",
                                                  font=("Arial", 14), fill="#bfeee6")
         self.timer_id = self.canvas.create_text(640, 118, text="00:00", font=("Arial", 24, "bold"), fill="white")
         self.buttons = {}
@@ -51,7 +55,7 @@ class App:
             ("pause", 450, "#d97706", "#fde68a", "pause", self.pause),
             ("stop", 650, "#dc2626", "#fecaca", "stop", self.stop),
             ("mic", 850, "#2563eb", "#bfdbfe", "mic", self.toggle_mic),
-            ("area", 1050, "#7c3aed", "#ddd6fe", "area", self.select_area),
+            ("area", 1050, "#ef4444", "#fecaca", "area", self.select_area),
         ]
         for name, cx, color, light, icon, cmd in specs:
             self.draw_button(name, cx, 255, color, light, icon, cmd)
@@ -59,17 +63,37 @@ class App:
                                 font=("Arial", 10), fill="#7fb8b2")
         self.tick()
 
+    def colors(self):
+        if self.theme == "light":
+            return {"title":"#10222b","sub":"#40565f","timer":"#10222b","foot":"#5a6d74","label":"#10222b"}
+        return {"title":"#eafffb","sub":"#bfeee6","timer":"white","foot":"#7fb8b2","label":"white"}
+
+    def toggle_theme(self):
+        self.theme = "light" if self.theme == "dark" else "dark"
+        self.theme_btn.config(text="🌙 Escuro" if self.theme == "light" else "☀ Claro")
+        self.redraw_all()
+
+    def redraw_all(self):
+        sc = self.scale
+        self.canvas.delete("all")
+        self.draw_bg()
+        col = self.colors()
+        self.canvas.create_text(640*sc, 64*sc, text="GABE SCREEN", font=("Arial", max(14,int(36*sc)), "bold"), fill=col["title"])
+        self.status_id = self.canvas.create_text(640*sc, 100*sc, text="Aperte em SELECIONAR AREA para escolher a area", font=("Arial", max(9,int(13*sc))), fill=col["sub"])
+        self.timer_id = self.canvas.create_text(640*sc, 140*sc, text="00:00", font=("Arial", max(14,int(30*sc)), "bold"), fill=col["timer"])
+        for name, b in list(self.buttons.items()):
+            self.draw_button(name, b["cx"], b["cy"], b["color"], b["light"], b["icon"], b["cmd"])
+        self.canvas.create_text(640*sc, 404*sc, text="Criado por Eliseu Gabriel Antunes da Silva", font=("Arial", max(8,int(10*sc))), fill=col["foot"])
+
     def draw_bg(self):
         c = self.canvas
         for y in range(int(420*self.scale)+1):
             t = y / max(1,(420*self.scale))
-            r = int(3 + 10 * t); g = int(42 + 44 * t); b = int(52 + 48 * t)
+            if self.theme == "light":
+                r = int(248 - 14*t); g = int(250 - 12*t); b = int(252 - 8*t)
+            else:
+                r = int(6 + 8*t); g = int(26 + 30*t); b = int(38 + 34*t)
             c.create_line(0, y, 1280*self.scale, y, fill=f"#{r:02x}{g:02x}{b:02x}")
-        # faixa prata esverdeada
-        for y in range(int(160*self.scale), int(355*self.scale)):
-            t = abs(y - 257*self.scale) / max(1,(97*self.scale))
-            v = int(190 - 90 * t)
-            c.create_line(0, y, 1280*self.scale, y, fill=f"#{v-30:02x}{v:02x}{v:02x}", stipple="gray25")
 
     def draw_button(self, name, cx0, cy0, color, light, icon, cmd):
         c = self.canvas
@@ -80,13 +104,14 @@ class App:
         c.create_oval(cx-r-int(14*self.scale), cy-r-int(14*self.scale), cx+r+int(14*self.scale), cy+r+int(14*self.scale), outline=color, width=2, stipple="gray50", tags=tag)
         c.create_oval(cx-r-8, cy-r-8, cx+r+8, cy+r+8, outline=color, width=3, tags=tag)
         c.create_oval(cx-r, cy-r+10, cx+r, cy+r+10, fill="#02181c", outline="", tags=tag)
-        for i in range(r, 0, -4):
-            f = i / r
-            col = self.shade(color, 0.65 + 0.55 * f)
-            c.create_oval(cx-i, cy-i, cx+i, cy+i, fill=col, outline="", tags=tag)
-        c.create_oval(cx-r, cy-r, cx+r, cy+r, outline="white", width=4, tags=tag)
+        inner = "#ffffff" if self.theme == "light" else "#0b2233"
+        c.create_oval(cx-r, cy-r, cx+r, cy+r, fill=inner, outline="", tags=tag)
+        c.create_oval(cx-r, cy-r, cx+r, cy+r, outline=color, width=max(3,int(5*self.scale)), tags=tag)
         c.create_oval(cx-int(52*self.scale), cy-int(64*self.scale), cx+int(14*self.scale), cy-int(30*self.scale), fill="#ffffff", stipple="gray12", outline="", tags=tag)
+        self._icon_color = color
         self.draw_icon(cx, cy, icon, tag)
+        labels = {"play":"GRAVAR","pause":"PAUSAR","stop":"PARAR","mic":"MICROFONE","area":"SELECIONAR\nAREA"}
+        c.create_text(cx, cy + r + int(24*self.scale), text=labels.get(name,""), font=("Arial", max(8,int(12*self.scale)), "bold"), fill=self.colors()["label"], tags=tag, justify="center")
         self.buttons[name] = {"cx": cx0, "cy": cy0, "color": color, "light": light, "icon": icon, "cmd": cmd}
         c.tag_bind(tag, "<Button-1>", lambda e, f=cmd: f())
         c.tag_bind(tag, "<Enter>", lambda e: c.config(cursor="hand2"))
@@ -104,7 +129,7 @@ class App:
         def Y(v): return cy + v * k
         w = max(2, int(8 * k))
         if icon == "play":
-            c.create_polygon(X(-24), Y(-36), X(-24), Y(36), X(40), Y(0), fill="white", tags=tag)
+            c.create_polygon(X(-24), Y(-36), X(-24), Y(36), X(40), Y(0), fill=self._icon_color, tags=tag)
         elif icon == "pause":
             c.create_rectangle(X(-32), Y(-36), X(-9), Y(36), fill="white", outline="", tags=tag)
             c.create_rectangle(X(9), Y(-36), X(32), Y(36), fill="white", outline="", tags=tag)
@@ -112,14 +137,14 @@ class App:
             c.create_rectangle(X(-32), Y(-32), X(32), Y(32), fill="white", outline="", tags=tag)
         elif icon == "mic":
             c.create_oval(X(-21), Y(-50), X(21), Y(16), fill="white", outline="", tags=tag)
-            c.create_arc(X(-38), Y(-26), X(38), Y(38), start=180, extent=180, outline="white", width=w, tags=tag)
-            c.create_line(X(0), Y(38), X(0), Y(56), fill="white", width=w, tags=tag)
-            c.create_line(X(-24), Y(56), X(24), Y(56), fill="white", width=w, tags=tag)
+            c.create_arc(X(-38), Y(-26), X(38), Y(38), start=180, extent=180, outline=self._icon_color, width=w, tags=tag)
+            c.create_line(X(0), Y(38), X(0), Y(56), fill=self._icon_color, width=w, tags=tag)
+            c.create_line(X(-24), Y(56), X(24), Y(56), fill=self._icon_color, width=w, tags=tag)
         elif icon == "area":
             for dx, dy in [(-1,-1),(1,-1),(-1,1),(1,1)]:
                 x, y = X(dx*34), Y(dy*34)
-                c.create_line(x, y, X(dx*12), y, fill="white", width=max(2,int(7*k)), tags=tag)
-                c.create_line(x, y, x, Y(dy*12), fill="white", width=max(2,int(7*k)), tags=tag)
+                c.create_line(x, y, X(dx*12), y, fill=self._icon_color, width=max(2,int(7*k)), tags=tag)
+                c.create_line(x, y, x, Y(dy*12), fill=self._icon_color, width=max(2,int(7*k)), tags=tag)
             c.create_oval(X(-6), Y(-6), X(6), Y(6), fill="white", outline="", tags=tag)
 
     def set_btn_color(self, name, color):
@@ -143,14 +168,7 @@ class App:
         if abs(sc - self.scale) < 0.02:
             return
         self.scale = sc
-        self.canvas.delete("all")
-        self.draw_bg()
-        self.canvas.create_text(640*sc, 42*sc, text="GABE SCREEN", font=("Arial", max(14,int(34*sc)), "bold"), fill="#eafffb")
-        self.status_id = self.canvas.create_text(640*sc, 84*sc, text="Aperte no botao roxo para selecionar a area", font=("Arial", max(9,int(14*sc))), fill="#bfeee6")
-        self.timer_id = self.canvas.create_text(640*sc, 118*sc, text="00:00", font=("Arial", max(12,int(24*sc)), "bold"), fill="white")
-        for name, b in list(self.buttons.items()):
-            self.draw_button(name, b["cx"], b["cy"], b["color"], b["light"], b["icon"], b["cmd"])
-        self.canvas.create_text(640*sc, 398*sc, text="Criado por Eliseu Gabriel Antunes da Silva", font=("Arial", max(8,int(10*sc))), fill="#7fb8b2")
+        self.redraw_all()
 
     def open_settings(self):
         win = tk.Toplevel(self.root)
