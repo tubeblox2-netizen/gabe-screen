@@ -102,26 +102,25 @@ class App:
         k = self.scale
         def X(v): return cx + v * k
         def Y(v): return cy + v * k
-        # redesenha com coordenadas escaladas usando transformacao simples abaixo
-        cx0, cy0 = cx, cy
+        w = max(2, int(8 * k))
         if icon == "play":
-            c.create_polygon(cx-24, cy-36, cx-24, cy+36, cx+40, cy, fill="white", tags=tag)
+            c.create_polygon(X(-24), Y(-36), X(-24), Y(36), X(40), Y(0), fill="white", tags=tag)
         elif icon == "pause":
-            c.create_rectangle(cx-32, cy-36, cx-9, cy+36, fill="white", outline="", tags=tag)
-            c.create_rectangle(cx+9, cy-36, cx+32, cy+36, fill="white", outline="", tags=tag)
+            c.create_rectangle(X(-32), Y(-36), X(-9), Y(36), fill="white", outline="", tags=tag)
+            c.create_rectangle(X(9), Y(-36), X(32), Y(36), fill="white", outline="", tags=tag)
         elif icon == "stop":
-            c.create_rectangle(cx-32, cy-32, cx+32, cy+32, fill="white", outline="", tags=tag)
+            c.create_rectangle(X(-32), Y(-32), X(32), Y(32), fill="white", outline="", tags=tag)
         elif icon == "mic":
-            c.create_oval(cx-21, cy-50, cx+21, cy+16, fill="white", outline="", tags=tag)
-            c.create_arc(cx-38, cy-26, cx+38, cy+38, start=180, extent=180, outline="white", width=8, tags=tag)
-            c.create_line(cx, cy+38, cx, cy+56, fill="white", width=8, tags=tag)
-            c.create_line(cx-24, cy+56, cx+24, cy+56, fill="white", width=8, tags=tag)
+            c.create_oval(X(-21), Y(-50), X(21), Y(16), fill="white", outline="", tags=tag)
+            c.create_arc(X(-38), Y(-26), X(38), Y(38), start=180, extent=180, outline="white", width=w, tags=tag)
+            c.create_line(X(0), Y(38), X(0), Y(56), fill="white", width=w, tags=tag)
+            c.create_line(X(-24), Y(56), X(24), Y(56), fill="white", width=w, tags=tag)
         elif icon == "area":
             for dx, dy in [(-1,-1),(1,-1),(-1,1),(1,1)]:
-                x, y = cx + dx*34, cy + dy*34
-                c.create_line(x, y, x - dx*22, y, fill="white", width=7, tags=tag)
-                c.create_line(x, y, x, y - dy*22, fill="white", width=7, tags=tag)
-            c.create_oval(cx-6, cy-6, cx+6, cy+6, fill="white", outline="", tags=tag)
+                x, y = X(dx*34), Y(dy*34)
+                c.create_line(x, y, X(dx*12), y, fill="white", width=max(2,int(7*k)), tags=tag)
+                c.create_line(x, y, x, Y(dy*12), fill="white", width=max(2,int(7*k)), tags=tag)
+            c.create_oval(X(-6), Y(-6), X(6), Y(6), fill="white", outline="", tags=tag)
 
     def set_btn_color(self, name, color):
         b = self.buttons[name]
