@@ -100,14 +100,13 @@ class App:
         cx, cy = cx0 * self.scale, cy0 * self.scale
         tag = f"btn_{name}"
         c.delete(tag)
-        r = int(78 * self.scale)
+        r = int(58 * self.scale)
         c.create_oval(cx-r-int(14*self.scale), cy-r-int(14*self.scale), cx+r+int(14*self.scale), cy+r+int(14*self.scale), outline=color, width=2, stipple="gray50", tags=tag)
         c.create_oval(cx-r-8, cy-r-8, cx+r+8, cy+r+8, outline=color, width=3, tags=tag)
         c.create_oval(cx-r, cy-r+10, cx+r, cy+r+10, fill="#02181c", outline="", tags=tag)
         inner = "#ffffff" if self.theme == "light" else "#0b2233"
         c.create_oval(cx-r, cy-r, cx+r, cy+r, fill=inner, outline="", tags=tag)
         c.create_oval(cx-r, cy-r, cx+r, cy+r, outline=color, width=max(3,int(5*self.scale)), tags=tag)
-        c.create_oval(cx-int(52*self.scale), cy-int(64*self.scale), cx+int(14*self.scale), cy-int(30*self.scale), fill="#ffffff", stipple="gray12", outline="", tags=tag)
         self._icon_color = color
         self.draw_icon(cx, cy, icon, tag)
         labels = {"play":"GRAVAR","pause":"PAUSAR","stop":"PARAR","mic":"MICROFONE","area":"SELECIONAR\nAREA"}
@@ -131,12 +130,12 @@ class App:
         if icon == "play":
             c.create_polygon(X(-24), Y(-36), X(-24), Y(36), X(40), Y(0), fill=self._icon_color, tags=tag)
         elif icon == "pause":
-            c.create_rectangle(X(-32), Y(-36), X(-9), Y(36), fill="white", outline="", tags=tag)
-            c.create_rectangle(X(9), Y(-36), X(32), Y(36), fill="white", outline="", tags=tag)
+            c.create_rectangle(X(-32), Y(-36), X(-9), Y(36), fill=self._icon_color, outline="", tags=tag)
+            c.create_rectangle(X(9), Y(-36), X(32), Y(36), fill=self._icon_color, outline="", tags=tag)
         elif icon == "stop":
-            c.create_rectangle(X(-32), Y(-32), X(32), Y(32), fill="white", outline="", tags=tag)
+            c.create_rectangle(X(-32), Y(-32), X(32), Y(32), fill=self._icon_color, outline="", tags=tag)
         elif icon == "mic":
-            c.create_oval(X(-21), Y(-50), X(21), Y(16), fill="white", outline="", tags=tag)
+            c.create_oval(X(-21), Y(-50), X(21), Y(16), fill=self._icon_color, outline="", tags=tag)
             c.create_arc(X(-38), Y(-26), X(38), Y(38), start=180, extent=180, outline=self._icon_color, width=w, tags=tag)
             c.create_line(X(0), Y(38), X(0), Y(56), fill=self._icon_color, width=w, tags=tag)
             c.create_line(X(-24), Y(56), X(24), Y(56), fill=self._icon_color, width=w, tags=tag)
@@ -145,7 +144,7 @@ class App:
                 x, y = X(dx*34), Y(dy*34)
                 c.create_line(x, y, X(dx*12), y, fill=self._icon_color, width=max(2,int(7*k)), tags=tag)
                 c.create_line(x, y, x, Y(dy*12), fill=self._icon_color, width=max(2,int(7*k)), tags=tag)
-            c.create_oval(X(-6), Y(-6), X(6), Y(6), fill="white", outline="", tags=tag)
+            c.create_oval(X(-6), Y(-6), X(6), Y(6), fill=self._icon_color, outline="", tags=tag)
 
     def set_btn_color(self, name, color):
         b = self.buttons[name]
