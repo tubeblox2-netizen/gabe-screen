@@ -269,6 +269,7 @@ def disc_(s,n,col):
         p=T[s.theme]; s.cache[key]=disc(key[2],COL[n],p['bg'],p['fill'],n,active)
     b=s.buttons[n]; s.canvas.delete('img_'+n)
     s.canvas.create_image(b['cx'],b['cy'],image=s.cache[key],tags=('btn_'+n,'img_'+n))
+    s.canvas.tag_raise('img_'+n,'back')
     s.canvas.tag_raise('menu')
 def wave(s):
     c,p,k,x,y=s.canvas,T[s.theme],s.scale,s.w/2,s.wy
