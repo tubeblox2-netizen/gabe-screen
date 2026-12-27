@@ -77,6 +77,7 @@ class App:
         tag = f"btn_{name}"
         c.delete(tag)
         r = int(78 * self.scale)
+        c.create_oval(cx-r-int(14*self.scale), cy-r-int(14*self.scale), cx+r+int(14*self.scale), cy+r+int(14*self.scale), outline=color, width=2, stipple="gray50", tags=tag)
         c.create_oval(cx-r-8, cy-r-8, cx+r+8, cy+r+8, outline=color, width=3, tags=tag)
         c.create_oval(cx-r, cy-r+10, cx+r, cy+r+10, fill="#02181c", outline="", tags=tag)
         for i in range(r, 0, -4):
@@ -84,7 +85,7 @@ class App:
             col = self.shade(color, 0.65 + 0.55 * f)
             c.create_oval(cx-i, cy-i, cx+i, cy+i, fill=col, outline="", tags=tag)
         c.create_oval(cx-r, cy-r, cx+r, cy+r, outline="white", width=4, tags=tag)
-        c.create_oval(cx-58, cy-66, cx+18, cy-24, fill="#ffffff", stipple="gray25", outline="", tags=tag)
+        c.create_oval(cx-int(52*self.scale), cy-int(64*self.scale), cx+int(14*self.scale), cy-int(30*self.scale), fill="#ffffff", stipple="gray12", outline="", tags=tag)
         self.draw_icon(cx, cy, icon, tag)
         self.buttons[name] = {"cx": cx0, "cy": cy0, "color": color, "light": light, "icon": icon, "cmd": cmd}
         c.tag_bind(tag, "<Button-1>", lambda e, f=cmd: f())
