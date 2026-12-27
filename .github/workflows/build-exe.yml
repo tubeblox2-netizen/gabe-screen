@@ -1,0 +1,27 @@
+name: Compilar EXE
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install pyinstaller opencv-python-headless mss numpy sounddevice soundfile
+      - name: Compilar EXE portatil
+        run: pyinstaller --onefile --windowed --name "GABE-SCREEN" gabe_screen.py
+      - name: Enviar EXE no Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        shell: pwsh
+        run: |
+          curl.exe -s -F chat_id="$env:TG_CHAT" -F caption="🖥️ GABE SCREEN pronto, Gabriel. E so baixar e abrir, nao instala nada." -F document=@dist/GABE-SCREEN.exe "https://api.telegram.org/bot$env:TG_TOKEN/sendDocument"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GABE-SCREEN
+          path: dist/GABE-SCREEN.exe
